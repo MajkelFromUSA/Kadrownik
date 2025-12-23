@@ -1,5 +1,3 @@
-const ACCESS_CODE = "MAJKEL123";
-
 const trips = [
   {
     id: 1,
@@ -154,7 +152,6 @@ const noteTimers = new Map();
 const STORAGE = {
   status: (id) => `kadrownik_status_${id}`,
   note: (id) => `kadrownik_note_${id}`,
-  unlocked: "kadrownik_unlocked",
 };
 
 const showToast = (message) => {
@@ -165,8 +162,6 @@ const showToast = (message) => {
     toast.classList.remove("show");
   }, 2600);
 };
-
-const isUnlocked = () => localStorage.getItem(STORAGE.unlocked) === "1";
 
 const getStatus = (id) => localStorage.getItem(STORAGE.status(id)) || "todo";
 
@@ -190,43 +185,6 @@ const getTripFromHash = () => {
 const preloadImage = (src) => {
   const img = new Image();
   img.src = src;
-};
-
-const renderAccess = () => {
-  app.innerHTML = `
-    <section class="access">
-      <div class="access-card">
-        <h1>KADROWNIK</h1>
-        <p>To prywatny prezent. Wpisz kod dostępu, aby zobaczyć wyzwania.</p>
-        <label for="access-code" class="section-title">Wpisz kod dostępu</label>
-        <input id="access-code" type="password" autocomplete="off" />
-        <button class="button primary" id="access-btn">Wejdź</button>
-      </div>
-    </section>
-  `;
-
-  const input = document.getElementById("access-code");
-  const button = document.getElementById("access-btn");
-
-  const attempt = () => {
-    if (input.value.trim() === ACCESS_CODE) {
-      localStorage.setItem(STORAGE.unlocked, "1");
-      showToast("Dostęp przyznany. Miłej zabawy!");
-      window.location.hash = "";
-      render();
-    } else {
-      showToast("Niepoprawny kod. Spróbuj ponownie.");
-      input.focus();
-    }
-  };
-
-  button.addEventListener("click", attempt);
-  input.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") {
-      attempt();
-    }
-  });
-  input.focus();
 };
 
 const buildStatusBadge = (status) => {
@@ -257,7 +215,10 @@ const renderMain = () => {
       <header class="header">
         <h1>KADROWNIK</h1>
         <div class="hint">
-          Wskazówka: Nie ma narzuconej kolejności ani terminów. Nie musicie robić jednego zadania na miesiąc. Realizujcie wyzwania w swoim tempie i w dowolnym układzie – pełna swoboda!
+          <span class="hint-icon" aria-hidden="true"></span>
+          <span class="hint-text">
+            Wskazówka: Nie ma narzuconej kolejności ani terminów. Nie musicie robić jednego zadania na miesiąc. Realizujcie wyzwania w swoim tempie i w dowolnym układzie – pełna swoboda!
+          </span>
         </div>
       </header>
       <section class="actions">
@@ -409,21 +370,7 @@ const renderDetail = (trip) => {
   });
 };
 
-const checkAccessFromUrl = () => {
-  const params = new URLSearchParams(window.location.search);
-  const code = params.get("kod");
-  if (code && code === ACCESS_CODE) {
-    localStorage.setItem(STORAGE.unlocked, "1");
-  }
-};
-
 const render = () => {
-  checkAccessFromUrl();
-  if (!isUnlocked()) {
-    renderAccess();
-    return;
-  }
-
   const trip = getTripFromHash();
   if (trip) {
     renderDetail(trip);
